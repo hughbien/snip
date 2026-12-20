@@ -8,7 +8,7 @@ release:
 
 install: release
 	@mkdir -p "$${INSTALL_DIR:?Set INSTALL_DIR to the destination directory}"
-	cp "$${CARGO_TARGET_DIR:-target}/release/prompt" "$$INSTALL_DIR/"
+	cp "$${CARGO_TARGET_DIR:-target}/release/snip" "$$INSTALL_DIR/"
 
 run:
 	@cargo run --quiet -- $(ARGS)
@@ -22,14 +22,14 @@ test:
 
 # make check                      # Check all targets
 # make check ARGS=--lib           # Library (src/core)
-# make check ARGS="--bin prompt"  # Binary (src/shell)
+# make check ARGS="--bin snip"    # Binary (src/shell)
 # make check ARGS="--test cli"    # Integration test (tests/cli.rs)
 check:
 	cargo check $(or $(ARGS),--all-targets)
 
 # make lint                      # Lint all targets
 # make lint ARGS=--lib           # Library (src/core)
-# make lint ARGS="--bin prompt"  # Binary (src/shell)
+# make lint ARGS="--bin snip"    # Binary (src/shell)
 # make lint ARGS="--test cli"    # Integration test (tests/cli.rs)
 lint:
 	$(if $(ARGS),,cargo fmt --all --check)

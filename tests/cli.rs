@@ -1,7 +1,7 @@
 use assert_cmd::cargo::cargo_bin_cmd;
 use predicates::str::contains;
 
-use prompt_core::DEFAULT_NAME;
+use snip_core::DEFAULT_NAME;
 
 #[test]
 fn greets_the_default_recipient() {

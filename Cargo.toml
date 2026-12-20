@@ -1,15 +1,15 @@
 [package]
-name = "prompt"
+name = "snip"
 version = "0.1.0"
 edition = "2024"
 description = ""
 
 [lib]
-name = "prompt_core"
+name = "snip_core"
 path = "src/core/lib.rs"
 
 [[bin]]
-name = "prompt"
+name = "snip"
 path = "src/shell/main.rs"
 
 [dependencies]

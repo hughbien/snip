@@ -5,7 +5,7 @@ use std::process::ExitCode;
 
 use clap::{Parser, builder::NonEmptyStringValueParser};
 
-use prompt_core::{DEFAULT_NAME, greeting};
+use snip_core::{DEFAULT_NAME, greeting};
 
 #[derive(Parser)]
 #[command(
