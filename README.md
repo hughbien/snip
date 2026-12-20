@@ -1,8 +1,8 @@
 # `snip`
 
-`snip` finds reusable text snippets in `~/.snip/`. Store AI prompts, code examples, and email
-replies as Markdown files. Pick a snippet by name or fuzzy search, edit a temporary copy if
-needed, and send the text to stdout or the clipboard.
+`snip` finds reusable text snippets in `~/.snip/`. Keep AI prompts in Markdown, Rust examples
+in `.rs` files, and email replies in plain text. Pick a snippet by name or fuzzy search, edit
+a temporary copy if needed, and send the text to stdout or the clipboard.
 
 **This project is in the design stage.** The current binary prints a greeting and supports
 `--help` and `--version`. The [proposed usage](#proposed-usage) describes the planned CLI.
@@ -27,28 +27,30 @@ snip --list                      # List names for scripts and coding agents
 snip | pbcopy                    # Pipe the selected text to pbcopy on macOS
 snip --copy                      # Pick a snippet and copy it on macOS
 snip prog/rust/cli               # Print ~/.snip/prog/rust/cli.md
-snip prog/rust/cli --edit        # Edit a temporary copy and print the result
+snip prog/rust/error --edit      # Edit a temporary .rs file and print the result
 snip --edit --copy email/welcome # Customize a welcome email and copy it
 ```
 
 ### Store snippets
 
-Each `.md` file under `~/.snip/` is one snippet. Its name is its relative path without the
-`.md` extension. This directory contains three snippets.
+Store one snippet per UTF-8 text file. Files can have any extension or none at all. Use the
+path relative to `~/.snip/` and omit just the last extension. For example, `snip prog/rust/error`
+reads `prog/rust/error.rs`, and `snip example.test` reads `example.test.rs`.
 
 ```text
 ~/.snip/
 ├── config.toml
-├── signature.md
+├── signature.txt
 ├── email/
 │   └── welcome.md
 └── prog/
     └── rust/
-        └── cli.md
+        ├── cli.md
+        └── error.rs
 ```
 
-Use `signature`, `email/welcome`, or `prog/rust/cli` to select one directly. The optional
-`config.toml` is reserved for future settings. No configuration is required.
+`snip` skips hidden files, hidden directories, and the optional `~/.snip/config.toml` reserved
+for future settings. No configuration is required.
 
 ### Find a snippet
 
@@ -62,6 +64,7 @@ name to read that snippet. Both operations work without `fzf` or an interactive 
 $ snip -l
 email/welcome
 prog/rust/cli
+prog/rust/error
 signature
 
 $ snip prog/rust/cli
@@ -72,21 +75,39 @@ By default, stdout contains only the selected snippet's text, with whitespace in
 editor use the terminal, so you can pipe stdout to another command. An unknown name or an attempt
 to open the picker without a terminal produces an error on stderr and a nonzero exit status.
 
+### Resolve duplicate names
+
+You can always include the extension. If you add `cli.rs` alongside `cli.md` in `prog/rust/`,
+the short name becomes ambiguous.
+
+| Command | Result |
+|---------|--------|
+| `snip prog/rust/cli` | Report both matches on stderr and exit with a nonzero status. |
+| `snip prog/rust/cli.md` | Print the Markdown prompt. |
+| `snip prog/rust/cli.rs` | Print the Rust code. |
+
+`--list`, the picker, and Tab completion all show `prog/rust/cli.md` and `prog/rust/cli.rs` in
+this case. Other names stay short. An exact filename takes precedence. If you have both `notes`
+and `notes.txt`, `snip notes` reads the file without an extension.
+
 ### Options
 
 | Short | Long | Action |
 |-------|------|--------|
 | `-l` | `--list` | Print sorted snippet names and exit. |
 | `-c` | `--copy` | Copy the result with `pbcopy` on macOS and leave stdout empty. |
-| `-e` | `--edit` | Open a temporary Markdown copy in `$EDITOR` before printing or copying. |
+| `-e` | `--edit` | Open a temporary copy in `$EDITOR` before printing or copying. |
 | `-h` | `--help` | Show usage and options. |
 | `-V` | `--version` | Print the version. |
 
 ### Edit a temporary copy
 
-With `--edit`, save your changes and close the editor to print or copy the draft. The original
-file stays unchanged. Quit without saving to cancel. An unchanged draft also counts as a
-cancellation, even if you saved it. Omit `--edit` to use the original text as written.
+With `--edit`, the temporary copy keeps the original extension so your editor can recognize the
+file type. For example, `snip prog/rust/error --edit` opens a Rust draft ending in `.rs`.
+
+Save your changes and close the editor to print or copy the draft. The original file stays
+unchanged. Quit without saving to cancel. An unchanged draft also counts as a cancellation,
+even if you saved it. Omit `--edit` to use the original text as written.
 
 In Vim, `:q!` cancels before the first save. After a save, `:q!` discards only subsequent edits.
 Use [`:cq`](https://vimhelp.org/quickfix.txt.html#%3Acquit) to cancel even after saving.
@@ -107,6 +128,27 @@ cleans it up. Move it elsewhere if you need to keep it.
   access can run `snip --list` to discover names, then `snip prog/rust/cli` to read one.
 - To paste into a **web browser** on macOS, run `snip -e -c` in a terminal, pick a snippet,
   and customize it in your editor. Save and quit, then paste into the browser.
+
+### Shell tab completion
+
+Once completion is implemented, put `snip` on your `PATH` and add one line for your shell.
+
+For Bash, add this to `~/.bashrc` or `~/.bash_profile`.
+
+```bash
+eval "$(SNIP_COMPLETE=bash snip)"
+```
+
+For Zsh, add this to `~/.zshrc` after
+[`compinit`](https://zsh.sourceforge.io/Doc/Release/Completion-System.html#Use-of-compinit).
+
+```zsh
+eval "$(SNIP_COMPLETE=zsh snip)"
+```
+
+Start a new shell or run the line in your current session. Type `snip prog/rust/er` and press
+Tab to complete `prog/rust/error`. Try `snip --co` to complete `--copy`. Each time you complete a
+name, `snip` checks the same files as `--list`, so new snippets appear without a shell restart.
 
 ## Development
 
@@ -142,32 +184,10 @@ Run the CLI directly from the checkout with `make run ARGS=--help`.
 
 Use `ARGS` to narrow the scope of `run`, `check`, `test`, `lint`, `fmt`, `md-lint`, and `md-fmt`.
 
-## Architecture
-
-One Cargo package builds two crates. The `snip` binary parses arguments with clap and handles
-terminal I/O. The `snip_core` library holds the pure logic. Clippy checks the library against
-the restricted APIs in [clippy.toml](clippy.toml).
-
-### Project structure
-
-```text
-snip/
-├── Cargo.toml
-├── Makefile
-├── clippy.toml
-├── src/
-│   ├── core/
-│   │   └── lib.rs     # Pure logic and unit tests
-│   └── shell/
-│       └── main.rs    # Argument parsing, output, and exit codes
-└── tests/
-    └── cli.rs         # End-to-end CLI tests
-```
-
-## Design decisions and recommendations
-
 ### First release decisions
 
+- **Keep names short.** Omit the last extension when the name is unique. Report ambiguous
+  names with all matching paths so callers can choose the file explicitly.
 - **List names with `-l` or `--list`.** Scripts and agents can discover snippets without opening
   a picker or reading every snippet's contents.
 - **Cancel unsaved edits.** Vim exits successfully on both `:q!` and `:wq`. Compare the draft
@@ -207,3 +227,121 @@ adopting `arboard` for Linux.
 - **Use `-e` or `--edit` for temporary edits.** It tells you an editor will open. Both `--stage`
   and `--staging` suggest a draft you can retrieve later. If you also want a command to change
   the original, reserve `--edit` for that and call the temporary operation `--edit-copy`.
+
+## Architecture
+
+One [Cargo package](Cargo.toml) builds two crates. The `snip` binary parses arguments with clap
+and handles files, the terminal, and child processes. The `snip_core` library takes paths and
+bytes as inputs so its rules can be tested without a filesystem or editor. Clippy enforces
+the library's [I/O restrictions](clippy.toml).
+
+### Project structure
+
+The tree shows the proposed implementation. The current source files are `src/core/lib.rs`,
+`src/shell/main.rs`, and `tests/cli.rs`. The other Rust files below are planned.
+
+```text
+snip/
+├── Cargo.toml
+├── Makefile
+├── clippy.toml
+├── src/
+│   ├── core/
+│   │   ├── lib.rs        # Compare drafts and expose the library API
+│   │   └── name.rs       # Resolve names and disambiguate matches
+│   └── shell/
+│       ├── main.rs       # Parse flags with clap, run the command, and set the exit status
+│       ├── completion.rs # Register shell completion and suggest flags and snippet names
+│       ├── store.rs      # List directory entries and read the selected file
+│       ├── picker.rs     # Pass names to fzf and capture the selection
+│       ├── editor.rs     # Preserve the draft extension and wait for $EDITOR
+│       └── output.rs     # Write to stdout or run pbcopy
+└── tests/
+    └── cli.rs            # Exercise the binary with a temporary snippet directory
+```
+
+### Implementation plan
+
+1. **Resolve a supplied name.** Keep reads inside `~/.snip/` and reject absolute paths and `..`
+   components. For `snip prog/rust/cli`, `store.rs` lists only `~/.snip/prog/rust/`. In `snip_core`,
+   look for the exact filename first. Otherwise, compare `cli` with each filename after removing
+   its last extension. Report missing or ambiguous names on stderr. Read only the selected file
+   and validate its contents as UTF-8.
+2. **Share discovery.** Walk `~/.snip/` for listing, picking, and name completion. Apply the same
+   exclusions as direct lookup. Have `snip_core` produce sorted names that resolve back to the
+   original paths. Print them for `--list` or pass them to `fzf`. Stop if the user cancels.
+3. **Edit a private copy.** For `--edit`, write the original bytes to a temporary file with the
+   same extension. Wait for `$EDITOR` to exit successfully, then reopen the draft by path because
+   an editor may replace the file on save. Compare the saved bytes with the original bytes in
+   memory. Cancel if they match.
+4. **Deliver the result.** Keep the picker and editor on the terminal and diagnostics on stderr.
+   Write the final bytes to stdout without adding a newline. For `--copy`, send them to `pbcopy`
+   instead. Check its exit status before deleting the draft. If copying fails, keep any edited
+   draft and report its path on stderr.
+
+Handle `SNIP_COMPLETE` in `completion.rs` before parsing a normal command. Use `clap_complete`
+for dynamic completion. At shell startup, print only the registration script for `eval`. On Tab,
+get flags from clap and snippet names from the same discovery code as `--list`. Return names
+as data so the shell preserves spaces and never evaluates snippet text.
+
+Unit-test name resolution and draft comparison in `snip_core`. In `tests/cli.rs`, give the child
+process a temporary home and stand-ins for `fzf`, `$EDITOR`, and `pbcopy`. Check stdout, stderr,
+exit status, and draft cleanup without touching the user's snippets or clipboard.
+
+### Sequence diagram
+
+A supplied name limits the search to one directory. With no name, `snip` searches the whole
+collection. The diagram assumes the user completes selection and saves any edits.
+
+```mermaid
+sequenceDiagram
+    participant Caller
+    participant S as snip
+    participant C as snip_core
+    participant F as Files
+    participant T as External tools
+
+    Caller->>S: snip [options] [name]
+    alt Name supplied
+        S->>F: List the parent directory
+        F-->>S: Filenames
+        S->>C: Resolve the requested name
+        C-->>S: Matching paths
+        break Missing or ambiguous name
+            S-->>Caller: Error on stderr
+        end
+    else No name supplied
+        S->>F: Walk ~/.snip/
+        F-->>S: Relative file paths
+        S->>C: Disambiguate and sort names
+        C-->>S: Names and paths
+        break Listing or completing names
+            S-->>Caller: Names or completion candidates
+        end
+        S->>T: Pass names to fzf
+        T-->>S: Selected name
+    end
+    S->>F: Read selected file
+    F-->>S: Original bytes
+    opt --edit
+        S->>F: Write draft with original extension
+        S->>T: Open draft in $EDITOR
+        T-->>S: Editor exits successfully
+        S->>F: Reopen draft
+        F-->>S: Saved bytes
+        S->>C: Compare with original
+        C-->>S: Draft changed
+    end
+    alt --copy
+        S->>T: Pipe final bytes to pbcopy
+        T-->>S: Exit status
+        break Copy failed
+            S-->>Caller: Error and any saved draft path on stderr
+        end
+    else Default output
+        S-->>Caller: Final bytes on stdout
+    end
+    opt Draft exists
+        S->>F: Remove temporary copy
+    end
+```
