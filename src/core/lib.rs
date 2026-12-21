@@ -7,12 +7,11 @@
     clippy::disallowed_types
 )]
 
-/// The recipient used when the caller omits a name.
-pub const DEFAULT_NAME: &str = "World";
+pub mod name;
 
-/// Build a greeting without a trailing newline.
-pub fn greeting(name: &str) -> String {
-    format!("Hello {name}!")
+/// Return whether an edited draft is byte-for-byte identical to the original.
+pub fn drafts_equal(original: &[u8], draft: &[u8]) -> bool {
+    original == draft
 }
 
 #[cfg(test)]
@@ -20,7 +19,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn preserves_the_supplied_name() {
-        assert_eq!(greeting("Zoë"), "Hello Zoë!");
+    fn compares_draft_bytes() {
+        assert!(drafts_equal(b"same", b"same"));
+        assert!(!drafts_equal(b"original", b"changed"));
     }
 }

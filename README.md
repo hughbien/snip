@@ -4,9 +4,6 @@
 in `.rs` files, and email replies in plain text. Pick a snippet by name or fuzzy search, edit
 a temporary copy if needed, and send the text to stdout or the clipboard.
 
-**This project is in the design stage.** The current binary prints a greeting and supports
-`--help` and `--version`. The [proposed usage](#proposed-usage) describes the planned CLI.
-
 ## Install
 
 To build the current binary, install Rust, Cargo, and Make. Choose a directory on your `PATH`
@@ -19,7 +16,7 @@ make install INSTALL_DIR="$HOME/.local/bin"
 snip --help
 ```
 
-## Proposed usage
+## Usage
 
 ```sh
 snip                             # Pick a snippet and print it
@@ -131,7 +128,7 @@ cleans it up. Move it elsewhere if you need to keep it.
 
 ### Shell tab completion
 
-Once completion is implemented, put `snip` on your `PATH` and add one line for your shell.
+Put `snip` on your `PATH` and add one line for your shell.
 
 For Bash, add this to `~/.bashrc` or `~/.bash_profile`.
 
@@ -237,8 +234,7 @@ the library's [I/O restrictions](clippy.toml).
 
 ### Project structure
 
-The tree shows the proposed implementation. The current source files are `src/core/lib.rs`,
-`src/shell/main.rs`, and `tests/cli.rs`. The other Rust files below are planned.
+The tree shows the project layout.
 
 ```text
 snip/
@@ -260,7 +256,7 @@ snip/
     └── cli.rs            # Exercise the binary with a temporary snippet directory
 ```
 
-### Implementation plan
+### How it works
 
 1. **Resolve a supplied name.** Keep reads inside `~/.snip/` and reject absolute paths and `..`
    components. For `snip prog/rust/cli`, `store.rs` lists only `~/.snip/prog/rust/`. In `snip_core`,
