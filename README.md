@@ -141,6 +141,34 @@ cleans it up. Move it elsewhere if you need to keep it.
 - To paste into a **web browser** on macOS, run `snip -e -c` in a terminal, pick a snippet,
   and customize it in your editor. Save and quit, then paste into the browser.
 
+### Vim and fzf.vim
+
+The `:Snip` and `:SnipCopy` pickers require
+[fzf.vim](https://github.com/junegunn/fzf.vim) and `fzf`. Copy `contrib/vim/plugin/snip.vim` to
+`~/.vim/plugin/snip.vim`, or add the repository's `contrib/vim` directory to Vim's `runtimepath`.
+
+| Command | Action |
+|---------|--------|
+| `:Snip` | Pick a snippet with fzf.vim and insert it below the cursor. |
+| `:Snip NAME` | Insert snippet `NAME` without the picker. |
+| `:SnipList` | Echo the sorted snippet names. |
+| `:SnipCopy` | Pick a snippet with fzf.vim and copy it with `pbcopy` on macOS. |
+| `:SnipCopy NAME` | Copy snippet `NAME` with `pbcopy` on macOS without the picker. |
+
+The picker uses `snip --list` and then runs `snip NAME` or `snip --copy NAME`, so `snip` itself
+never needs a terminal. `:Snip` does not read `[preview]` from `~/.snip/config.toml`; it previews
+the highlighted snippet with `snip -- {}`. When the buffer is empty or contains a single
+whitespace-only line, `:Snip` and `:Snip NAME` replace that line instead of leaving a blank line
+above the snippet. Set `g:snip_command` if Vim does not find `snip` on its `PATH`:
+
+```vim
+let g:snip_command = expand('~/.local/bin/snip')
+nnoremap <leader>s :Snip<CR>
+```
+
+`:r !snip` with no name also fails because `:read !` does not provide a terminal for the picker.
+Use `:r !snip NAME` for a named snippet, or `:Snip` when you want to pick.
+
 ### Shell tab completion
 
 Put `snip` on your `PATH` and add one line for your shell.
