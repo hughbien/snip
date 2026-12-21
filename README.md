@@ -46,8 +46,8 @@ reads `prog/rust/error.rs`, and `snip example.test` reads `example.test.rs`.
         └── error.rs
 ```
 
-`snip` skips hidden files, hidden directories, and the optional `~/.snip/config.toml` reserved
-for future settings. No configuration is required.
+`snip` skips hidden files, hidden directories, and the optional `~/.snip/config.toml` used for
+settings. No configuration is required.
 
 ### Find a snippet
 
@@ -71,6 +71,21 @@ Review this Rust CLI for errors that could break a shell pipeline.
 By default, stdout contains only the selected snippet's text, with whitespace intact. The picker and
 editor use the terminal, so you can pipe stdout to another command. An unknown name or an attempt
 to open the picker without a terminal produces an error on stderr and a nonzero exit status.
+
+### Preview snippets
+
+The picker can show a preview of the highlighted snippet using `fzf`'s preview window. Set
+`command` and optionally `size` in `~/.snip/config.toml`:
+
+```toml
+[preview]
+command = "bat --style=numbers --color=always --line-range :500 {}"
+size = "right:50%"
+```
+
+`fzf` replaces `{}` with the highlighted snippet's file path. `size` uses `fzf`'s
+`--preview-window` syntax. Both settings are optional; when both are unset, `snip` starts `fzf`
+without preview options. If `bat` is not installed, use `command = "less {}"` for a basic preview.
 
 ### Resolve duplicate names
 

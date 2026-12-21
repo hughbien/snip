@@ -51,6 +51,10 @@ impl Fixture {
         fs::write(path, contents).unwrap();
     }
 
+    fn write_config(&self, contents: &str) {
+        fs::write(self.home.join(".snip").join("config.toml"), contents).unwrap();
+    }
+
     fn write_tool(&self, name: &str, body: &str) -> PathBuf {
         let path = self.tools.join(name);
         fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
@@ -445,6 +449,19 @@ fn picker_without_a_terminal_reports_an_error() {
         .failure()
         .stdout("")
         .stderr(contains("terminal"));
+}
+
+#[test]
+fn invalid_config_is_reported() {
+    let fixture = Fixture::new();
+    fixture.write_config("[preview\n");
+
+    fixture
+        .command()
+        .assert()
+        .failure()
+        .stdout("")
+        .stderr(contains("invalid config.toml"));
 }
 
 #[test]

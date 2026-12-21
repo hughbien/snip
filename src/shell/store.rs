@@ -2,11 +2,21 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use snip_core::config::{self, Config};
 use snip_core::name::{Snippet, discover, is_snippet_path};
 
 pub fn snippet_root() -> Result<PathBuf, String> {
     let home = std::env::var_os("HOME").ok_or_else(|| "cannot find home directory".to_owned())?;
     Ok(PathBuf::from(home).join(".snip"))
+}
+
+pub fn load_config(root: &Path) -> Result<Config, String> {
+    let path = root.join("config.toml");
+    match fs::read_to_string(&path) {
+        Ok(source) => config::parse(&source),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Config::default()),
+        Err(error) => Err(format!("cannot read {}: {error}", path.display())),
+    }
 }
 
 pub fn list_snippets(root: &Path) -> Result<Vec<Snippet>, String> {

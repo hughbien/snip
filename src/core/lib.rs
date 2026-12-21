@@ -7,6 +7,7 @@
     clippy::disallowed_types
 )]
 
+pub mod config;
 pub mod name;
 
 /// Return whether an edited draft is byte-for-byte identical to the original.

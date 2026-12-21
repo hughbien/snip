@@ -15,7 +15,9 @@ path = "src/shell/main.rs"
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 clap_complete = { version = "4", features = ["unstable-dynamic"] }
+serde = { version = "1", features = ["derive"] }
 tempfile = "3"
+toml = "0.8"
 
 [dev-dependencies]
 assert_cmd = "2.1"

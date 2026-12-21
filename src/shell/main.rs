@@ -94,12 +94,11 @@ fn run(cli: Cli) -> Result<(), AppError> {
     let target = if let Some(requested) = cli.name {
         resolve_requested(&root, &requested)?
     } else {
+        let config = store::load_config(&root).map_err(AppError::message)?;
         let snippets = store::list_snippets(&root).map_err(AppError::message)?;
-        let names: Vec<String> = snippets
-            .iter()
-            .map(|snippet| snippet.name.clone())
-            .collect();
-        let Some(picked) = picker::pick(&names).map_err(AppError::message)? else {
+        let Some(picked) =
+            picker::pick(&root, &snippets, &config.preview).map_err(AppError::message)?
+        else {
             return Ok(());
         };
         let snippet = snippets
