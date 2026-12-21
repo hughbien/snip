@@ -17,17 +17,13 @@ use snip_core::name::{Lookup, parse_request, resolve_name};
 use editor::EditOutcome;
 
 #[derive(Parser)]
-#[command(
-    version,
-    about = "Find reusable text snippets",
-    after_help = concat!("Example: ", env!("CARGO_PKG_NAME"), " prog/rust/cli")
-)]
+#[command(version, about = "Select and print text snippets")]
 struct Cli {
-    /// Print sorted snippet names and exit
+    /// Print sorted snippet names
     #[arg(short, long)]
     list: bool,
 
-    /// Copy the result with pbcopy on macOS and leave stdout empty
+    /// Copy result to clipboard and leave STDOUT empty
     #[arg(short, long)]
     copy: bool,
 
