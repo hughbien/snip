@@ -155,6 +155,10 @@ The `:Snip` and `:SnipCopy` pickers require
 | `:SnipCopy` | Pick a snippet with fzf.vim and copy it with `pbcopy` on macOS. |
 | `:SnipCopy NAME` | Copy snippet `NAME` with `pbcopy` on macOS without the picker. |
 
+In Insert mode, press **Ctrl-J** to select the next `{{ placeholder }}` in the buffer. Type to
+replace it, including the braces, or press Ctrl-J again to skip it. After the last placeholder,
+Ctrl-J wraps around to the first remaining placeholder.
+
 The picker uses `snip --list` and then runs `snip NAME` or `snip --copy NAME`, so `snip` itself
 never needs a terminal. `:Snip` does not read `[preview]` from `~/.snip/config.toml`; it previews
 the highlighted snippet with `snip -- {}`. When the buffer is empty or contains a single
